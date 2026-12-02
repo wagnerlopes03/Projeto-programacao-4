@@ -3,8 +3,10 @@ package com.br.projeto.controller;
 import com.br.projeto.model.BonecaColecaoModel;
 import com.br.projeto.service.CatalogoService;
 import com.br.projeto.service.CategoriaService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,8 +32,12 @@ public class CatalogoController {
     }
 
     @PostMapping("/salvar")
-    public String salvarBoneca(@ModelAttribute BonecaColecaoModel boneca) {
-        catalogoService.salvarBoneca(boneca);
+    public String salvarBoneca(@Valid @ModelAttribute("boneca") BonecaColecaoModel boneca,
+                               BindingResult result, Model model) {
+        if (catalogoService.salvarBoneca(boneca, result) == null) {
+            model.addAttribute("categorias", categoriaService.listarTodas());
+            return "catalogo/cadastro-boneca";
+        }
         return "redirect:/catalogo/listagem";
     }
 

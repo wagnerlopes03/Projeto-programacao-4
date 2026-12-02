@@ -162,3 +162,11 @@ footer {
   margin-top: auto;
   font-size: 14px;
 }
+
+.erro-campo {
+  color: #a02e2e;
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
