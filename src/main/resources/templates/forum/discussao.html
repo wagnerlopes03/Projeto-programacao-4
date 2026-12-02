@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/discussao.css}">
+    <link rel="stylesheet" th:href="@{/css/forum.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
@@ -20,7 +21,10 @@
         <a th:href="@{/catalogo/listagem}">Barbies</a>
         <a th:href="@{/noticias}">Notícias</a>
         <a th:href="@{/forum}">Dreamhouse Chat</a>
-        <a th:href="@{/auth/login}">Login</a>
+
+        <a th:if="${usuarioLogado == null}" th:href="@{/auth/login}">Login</a>
+        <a th:if="${usuarioLogado != null}" th:href="@{/user/perfil}" th:text="${usuarioLogado.nome}">Perfil</a>
+        <a th:if="${usuarioLogado != null}" th:href="@{/auth/logout}" class="nav-logout">Sair</a>
     </nav>
 </header>
 
@@ -31,13 +35,26 @@
         <div class="discussao-container">
 
             <div class="post-original">
-                <span class="topico-categoria" th:text="${post.categoria}"></span>
-                <h1 th:text="${post.titulo}"></h1>
+                <span class="topico-categoria" th:text="${post.categoria?.nome}"></span>
+                <h1 th:text="${post.topico}"></h1>
                 <div class="autor-info">
-                    <span class="autor-nome">@rosa_pastel</span>
-                    <span class="autor-data">28 de agosto de 2026</span>
+                    <span class="autor-nome" th:text="'@' + ${post.usuario?.nome}">@autor</span>
+                    <span class="autor-data" th:if="${post.dataPost != null}"
+                          th:text="${#temporals.format(post.dataPost, 'dd/MM/yyyy HH:mm')}"></span>
                 </div>
-                <p class="post-texto" th:text="${post.texto}"></p>
+                <p class="post-texto" th:text="${post.descricao}"></p>
+
+                <div class="acoes-topico"
+                     th:if="${usuarioLogado != null and post.usuario != null and usuarioLogado.id == post.usuario.id}">
+                    <a th:href="@{/forum/discussao/{id}/editar(id=${post.id})}" class="btn-cta">
+                        <i class="fa-solid fa-pen"></i> Editar
+                    </a>
+                    <form th:action="@{/forum/discussao/{id}/excluir(id=${post.id})}" method="POST"
+                          style="display:inline;" onsubmit="return confirm('Excluir este tópico?')">
+                        <button type="submit" class="btn-cta"><i class="fa-solid fa-trash"></i> Excluir</button>
+                    </form>
+                </div>
+
                 <button class="btn-curtir">
                     <i class="fa-solid fa-heart"></i> 42 curtidas
                 </button>
@@ -46,53 +63,31 @@
             <h2 class="subtitulo-secao">Respostas</h2>
 
             <div class="lista-respostas">
-                <div class="item-resposta">
+                <p th:if="${#lists.isEmpty(comentarios)}" class="resposta-texto">
+                    Ainda não há respostas. Seja a primeira!
+                </p>
+                <div class="item-resposta" th:each="comentario : ${comentarios}">
                     <div class="autor-info">
-                        <span class="autor-nome">@barbielover99</span>
-                        <span class="autor-data">28 de agosto de 2026</span>
+                        <span class="autor-nome" th:text="'@' + ${comentario.usuario?.nome}">@autor</span>
+                        <span class="autor-data" th:if="${comentario.dataComentario != null}"
+                              th:text="${#temporals.format(comentario.dataComentario, 'dd/MM/yyyy HH:mm')}"></span>
                     </div>
-                    <p class="resposta-texto">
-                        Eu uso saco plástico transparente próprio pra colecionáveis, protege da poeira e da luz do sol.
-                        A luz solar é o que mais desbota a caixa com o tempo!
-                    </p>
-                    <button class="btn-curtir pequeno">
-                        <i class="fa-solid fa-heart"></i> 18
-                    </button>
-                </div>
-
-                <div class="item-resposta">
-                    <div class="autor-info">
-                        <span class="autor-nome">@maria_dreamhouse</span>
-                        <span class="autor-data">28 de agosto de 2026</span>
-                    </div>
-                    <p class="resposta-texto">
-                        Também guardo longe de janelas, em local seco. Já perdi uma caixa por causa de umidade, uma tristeza!
-                    </p>
-                    <button class="btn-curtir pequeno">
-                        <i class="fa-solid fa-heart"></i> 9
-                    </button>
-                </div>
-
-                <div class="item-resposta">
-                    <div class="autor-info">
-                        <span class="autor-nome">@colecionadora_2010</span>
-                        <span class="autor-data">29 de agosto de 2026</span>
-                    </div>
-                    <p class="resposta-texto">
-                        Uso caixas de acrílico próprias pra exibição, fica lindo e protegido ao mesmo tempo!
-                    </p>
-                    <button class="btn-curtir pequeno">
-                        <i class="fa-solid fa-heart"></i> 5
-                    </button>
+                    <p class="resposta-texto" th:text="${comentario.mensagem}"></p>
                 </div>
             </div>
 
-            <div class="caixa-resposta">
+            <div class="caixa-resposta" th:if="${usuarioLogado != null}">
                 <h3>Deixe sua resposta</h3>
-                <form th:action="@{/forum/resposta/salvar}" method="POST">
-                    <textarea name="respostaTexto" placeholder="Escreva aqui..."></textarea>
+                <form th:action="@{/forum/discussao/{id}/responder(id=${post.id})}" th:object="${comentario}"
+                      method="POST">
+                    <textarea th:field="*{mensagem}" placeholder="Escreva aqui..."></textarea>
+                    <small class="erro-campo" th:if="${#fields.hasErrors('mensagem')}" th:errors="*{mensagem}"></small>
                     <button type="submit" class="btn-auth">Responder</button>
                 </form>
+            </div>
+
+            <div class="caixa-resposta" th:if="${usuarioLogado == null}">
+                <p>Você precisa estar <a th:href="@{/auth/login}">logado</a> para responder.</p>
             </div>
 
         </div>

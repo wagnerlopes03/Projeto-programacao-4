@@ -20,7 +20,10 @@
         <a th:href="@{/catalogo/listagem}">Barbies</a>
         <a th:href="@{/noticias}">Notícias</a>
         <a th:href="@{/forum}">Dreamhouse Chat</a>
-        <a th:href="@{/user/perfil}">Meu Perfil</a>
+
+        <a th:if="${usuarioLogado == null}" th:href="@{/auth/login}">Login</a>
+        <a th:if="${usuarioLogado != null}" th:href="@{/user/perfil}" th:text="${usuarioLogado.nome}">Perfil</a>
+        <a th:if="${usuarioLogado != null}" th:href="@{/auth/logout}" class="nav-logout">Sair</a>
     </nav>
 </header>
 
@@ -29,15 +32,16 @@
         <h1 class="titulo-pagina">Meus Posts</h1>
 
         <div class="lista-topicos" style="max-width: 750px; margin: 0 auto;">
-            <a th:href="@{/forum/discussao}" class="item-topico">
+            <div th:if="${#lists.isEmpty(posts)}" class="aviso-login-forum">
+                <p>Você ainda não criou nenhum tópico. <a th:href="@{/forum}">Ir para o fórum</a></p>
+            </div>
+
+            <a th:each="post : ${posts}" th:href="@{/forum/discussao/{id}(id=${post.id})}" class="item-topico">
                 <div class="topico-info">
-                    <span class="topico-categoria">SOS com a Fada Madrinha</span>
-                    <h3>Dicas pra guardar bonecas sem estragar a caixa?</h3>
-                    <span class="topico-meta">12 respostas</span>
-                </div>
-                <div class="topico-curtidas">
-                    <i class="fa-solid fa-heart"></i>
-                    <span>42</span>
+                    <span class="topico-categoria" th:text="${post.categoria?.nome}"></span>
+                    <h3 th:text="${post.topico}"></h3>
+                    <span class="topico-meta" th:if="${post.dataPost != null}"
+                          th:text="'publicado em ' + ${#temporals.format(post.dataPost, 'dd/MM/yyyy')}"></span>
                 </div>
             </a>
         </div>

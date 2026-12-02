@@ -13,5 +13,9 @@ public interface PostRepository extends JpaRepository<PostModel, Integer> {
 
     List<PostModel> findTop3ByOrderByIdDesc();
 
+    List<PostModel> findByUsuario_IdOrderByIdDesc(Integer usuarioId);
+
     boolean existsByUsuario_IdAndTopicoIgnoreCaseAndCategoria_Id(Integer usuarioId, String topico, Integer categoriaId);
+
+    boolean existsByUsuario_IdAndTopicoIgnoreCaseAndCategoria_IdAndIdNot(Integer usuarioId, String topico, Integer categoriaId, Integer id);
 }

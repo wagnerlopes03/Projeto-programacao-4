@@ -34,6 +34,7 @@
 
         <div th:if="${usuarioLogado != null}" class="container-btn-novo">
             <button id="btn-abrir-form" class="btn-cta">+ Novo Tópico</button>
+            <a th:href="@{/user/posts}" class="btn-cta"><i class="fa-solid fa-list"></i> Meus Posts</a>
         </div>
 
         <div th:if="${usuarioLogado != null}" class="caixa-resposta caixa-novo-topico" id="form-novo-topico"
