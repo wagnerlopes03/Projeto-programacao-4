@@ -47,17 +47,25 @@
     margin-top: 16px;
 }
 
-.card-auth input {
+.card-auth input,
+.card-auth select {
     font-family: var(--font-main);
     font-size: 15px;
     padding: 12px 16px;
     border: 2px solid var(--color-pink-light);
     border-radius: 12px;
     outline: none;
+    background-color: var(--color-white);
+    color: var(--color-text-main);
     transition: border-color 0.2s ease;
 }
 
-.card-auth input:focus {
+.card-auth select {
+    cursor: pointer;
+}
+
+.card-auth input:focus,
+.card-auth select:focus {
     border-color: var(--color-primary);
 }
 

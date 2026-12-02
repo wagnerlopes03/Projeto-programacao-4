@@ -1,73 +1,58 @@
 # 🎀 Projeto Barbie - Colecionismo e Fórum (Programação 4)
 
-Bem-vindo ao repositório do **Projeto Barbie**! Esta é uma aplicação web desenvolvida como requisito para a disciplina de Programação 4.
+Aplicação web desenvolvida como requisito da disciplina de Programação 4. O sistema é um portal para colecionadores e fãs da franquia Barbie, com catálogo de bonecas, notícias, perfil de usuário e um fórum de discussões.
 
-O sistema funciona como um portal interativo para colecionadores e fãs da franquia, permitindo a exploração de um catálogo de bonecas, o gerenciamento de coleções pessoais, a leitura de notícias e a interação com outros usuários através de um fórum de discussões.
+**Alunos:** Ana Luiza Almeida e Wagner Lopes
 
-Alunos: Ana Luiza Almeida e Wagner Lopes
----
+🌐 **Aplicação publicada:** https://hi-barbie.onrender.com
+*(No plano gratuito do Render, o primeiro acesso pode levar cerca de 50 segundos.)*
 
-## 🚀 Funcionalidades da Aplicação
+## 🚀 Funcionalidades
 
-O sistema foi dividido em módulos para facilitar a navegação e o uso:
+- 🔐 **Autenticação:** cadastro com validação (Bean Validation), login e logout.
+- 📖 **Catálogo:** listagem de bonecas por categoria, filtro dinâmico e busca por nome.
+- 💬 **Fórum (Dreamhouse Chat):** criação, edição e exclusão de tópicos pelo autor, vinculados a categorias.
+- 👤 **Perfil:** edição de dados (nome, e-mail, boneca favorita) e exclusão da conta.
+- 📰 **Notícias:** mural com as novidades do universo Barbie.
 
-*   **🔐 Autenticação e Segurança:**
-    *   Cadastro de novos usuários.
-    *   Sistema de Login.
-    *   Recuperação de senha.
-*   **📖 Catálogo e Wiki:**
-    *   Listagem completa de bonecas (ex: Fashionistas, Profissões, Colecionáveis, etc).
-    *   Filtro dinâmico para busca de bonecas no catálogo.
-    *   Cadastro de novas bonecas no sistema.
-    *   Seção Wiki com detalhes de cada modelo.
-*   **💬 Fórum de Discussões:**
-    *   Criação de novos tópicos (Posts) vinculados a categorias específicas.
-    *   Página dedicada para discussão e leitura de tópicos.
-    *   Sistema de comentários nos tópicos (interação entre usuários).
-*   **👤 Área do Usuário (Perfil):**
-    *   Painel pessoal do usuário.
-    *   Gerenciamento da coleção pessoal de bonecas.
-    *   Histórico de "Meus Posts" criados no fórum.
-*   **📰 Portal de Notícias:**
-    *   Mural com os últimos lançamentos e novidades do universo Barbie.
+## 🛠️ Tecnologias
 
----
+- **Backend:** Java 21, Spring Boot 3.3.4, Spring Data JPA/Hibernate, Bean Validation, Flyway
+- **Frontend:** Thymeleaf, HTML5, CSS3 e JavaScript
+- **Banco:** PostgreSQL (Neon, em nuvem)
+- **Infra:** Docker (build em dois estágios) e Render
 
-## 🛠️ Tecnologias Utilizadas
+Arquitetura MVC em camadas: Controller → Service → Repository, com regras de negócio na camada Service.
 
-O projeto adota a arquitetura **MVC (Model-View-Controller)** e utiliza as seguintes tecnologias:
+## 🔑 Variáveis de ambiente
 
-**Backend:**
-*   **Java 25**
-*   **Spring Boot (3.3.4)**
-*   **Spring Data JPA** & **Hibernate** (Mapeamento Objeto-Relacional)
-*   **Flyway** (Migrations para versionamento do banco de dados)
-*   **HikariCP** (Pool de conexões)
+| Variável | Descrição |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://HOST/BANCO?sslmode=require` |
+| `DB_USER` | usuário do banco |
+| `DB_PASSWORD` | senha do banco |
+| `PORT` | porta HTTP (o Render define; padrão 8080) |
 
-**Frontend:**
-*   **Thymeleaf** (Template Engine)
-*   **HTML5, CSS3 e JavaScript** (Estilização de páginas, modais e filtros dinâmicos)
+O arquivo `.env.example` mostra o formato. Nenhuma credencial real é versionada.
 
-**Banco de Dados:**
-*   **PostgreSQL**
+## ⚙️ Como executar localmente
 
----
+1. Tenha o PostgreSQL rodando e crie um banco vazio (ex.: `db_barbie`). O Flyway cria as tabelas e os dados iniciais.
+2. Defina as variáveis de ambiente. No IntelliJ: *Run > Edit Configurations > Environment variables*:
+   ```
+   DB_URL=jdbc:postgresql://localhost:5432/db_barbie;DB_USER=postgres;DB_PASSWORD=sua_senha
+   ```
+3. Execute `ProjetoApplication` e acesse http://localhost:8080
 
-## ⚙️ Como executar o projeto localmente
+**Com Docker:** copie `.env.example` para `.env.dev`, preencha e rode:
+```
+docker compose --env-file .env.dev up --build
+```
 
-Para que a aplicação funcione corretamente na sua máquina (ou na avaliação do professor), é necessário configurar o banco de dados antes de iniciar o servidor. Siga o passo a passo abaixo:
+## 🗄️ Banco de dados
 
-### 1. Criação do Banco de Dados
-A aplicação utiliza o **Flyway** para criar as tabelas e inserir dados iniciais automaticamente, mas o banco principal precisa existir previamente.
-* Abra o seu gerenciador de banco de dados (pgAdmin, DBeaver, etc).
-* Crie um novo banco de dados vazio com o nome exato: `DB_barbie` (ou o nome que configuramos na string de conexão).
+As migrations ficam em `src/main/resources/db/migration`. Migrations já aplicadas não devem ser editadas; mudanças no banco entram como uma nova versão.
 
-### 2. Configuração de Credenciais
-Acesse o arquivo de configuração localizado em:
-`src/main/resources/application.properties`
+## ⚠️ Observações
 
-Encontre a linha correspondente à senha e altere para a senha do seu usuário `postgres` local (ou o usuário que você utiliza no banco):
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/DB_barbie
-spring.datasource.username=postgres
-spring.datasource.password=SUA_SENHA_AQUI
+- As senhas ainda são armazenadas sem hash (melhoria futura).
