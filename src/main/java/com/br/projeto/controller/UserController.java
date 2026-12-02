@@ -1,8 +1,8 @@
 package com.br.projeto.controller;
 
-import com.br.projeto.model.BonecaColecaoModel;
 import com.br.projeto.model.UsuarioModel;
 import com.br.projeto.service.BonecaService;
+import com.br.projeto.service.ColecaoService;
 import com.br.projeto.service.ForumService;
 import com.br.projeto.service.UsuarioService;
 import com.br.projeto.validation.PerfilValidation;
@@ -15,9 +15,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/user")
@@ -26,25 +25,44 @@ public class UserController {
     private final UsuarioService usuarioService;
     private final ForumService forumService;
     private final BonecaService bonecaService;
-    private static final List<BonecaColecaoModel> minhaColecao = new ArrayList<>();
+    private final ColecaoService colecaoService;
     private static boolean colecaoPublica = true;
 
-    public UserController(UsuarioService usuarioService, ForumService forumService, BonecaService bonecaService) {
+    public UserController(UsuarioService usuarioService, ForumService forumService,
+                          BonecaService bonecaService, ColecaoService colecaoService) {
         this.usuarioService = usuarioService;
         this.forumService = forumService;
         this.bonecaService = bonecaService;
+        this.colecaoService = colecaoService;
     }
 
     @GetMapping("/colecao")
-    public String paginaColecao(Model model) {
-        model.addAttribute("colecao", minhaColecao);
+    public String paginaColecao(HttpSession session, Model model) {
+        UsuarioModel usuarioLogado = (UsuarioModel) session.getAttribute("usuarioLogado");
+        if (usuarioLogado == null) {
+            return "redirect:/auth/login";
+        }
+
+        model.addAttribute("itens", colecaoService.listarPorUsuario(usuarioLogado.getId()));
+        model.addAttribute("bonecas", bonecaService.listarTodas());
         model.addAttribute("colecaoPublica", colecaoPublica);
+        model.addAttribute("usuarioLogado", usuarioLogado);
         return "user/colecao";
     }
 
-    @PostMapping("/colecao/salvar")
-    public String salvarBoneca(BonecaColecaoModel boneca) {
-        minhaColecao.add(boneca);
+    @PostMapping("/colecao/adicionar")
+    public String adicionarBoneca(@RequestParam(value = "bonecaId", required = false) Integer bonecaId,
+                                  HttpSession session, RedirectAttributes redirectAttributes) {
+        UsuarioModel usuarioLogado = (UsuarioModel) session.getAttribute("usuarioLogado");
+        if (usuarioLogado == null) {
+            return "redirect:/auth/login";
+        }
+
+        try {
+            colecaoService.adicionar(usuarioLogado.getId(), bonecaId);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
         return "redirect:/user/colecao";
     }
 

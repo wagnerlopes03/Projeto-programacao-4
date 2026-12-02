@@ -37,48 +37,23 @@
                         <h2>Adicionar Boneca</h2>
                     </div>
 
-                    <form th:action="@{/user/colecao/salvar}" method="POST">
-                        <div class="campo-form">
-                            <label for="nome">Nome da Boneca</label>
-                            <input type="text" id="nome" name="nome" placeholder="Ex: Barbie Sereia" required>
-                        </div>
+                    <small class="erro-campo" th:if="${erro}" th:text="${erro}">Mensagem de erro</small>
 
+                    <form th:action="@{/user/colecao/adicionar}" method="POST">
                         <div class="campo-form">
-                            <label for="descricao">Descrição</label>
-                            <textarea id="descricao" name="descricao" placeholder="Detalhes sobre essa boneca..."></textarea>
-                        </div>
-
-                        <div class="campo-form">
-                            <label for="categoria">Categoria</label>
-                            <select id="categoria" name="categoria">
-                                <option value="Princesa">Princesa</option>
-                                <option value="Sereia">Sereia</option>
-                                <option value="Colecionável">Colecionável</option>
-                                <option value="Profissões">Profissões</option>
-                                <option value="Moda">Moda</option>
-                                <option value="Aventura">Aventura</option>
+                            <label for="bonecaId">Boneca</label>
+                            <select id="bonecaId" name="bonecaId">
+                                <option value="" selected>Escolha uma boneca</option>
+                                <option th:each="boneca : ${bonecas}" th:value="${boneca.id}" th:text="${boneca.nome}">Nome</option>
                             </select>
                         </div>
-
-                        <div class="campo-form">
-                            <label for="ano">Ano de aquisição</label>
-                            <input type="number" id="ano" name="ano" placeholder="2026">
+                        <div class="pedir-moderador">
+                            <p>Não encontrou sua boneca no catálogo?</p>
+                            <a href="mailto:contato@hibarbie.com?subject=Pedido%20de%20nova%20boneca&body=Ol%C3%A1!%20Gostaria%20de%20pedir%20a%20inclus%C3%A3o%20da%20boneca%3A%20(nome%2C%20linha%20e%20ano)">
+                                <i class="fa-solid fa-envelope"></i> Pedir ao moderador
+                            </a>
                         </div>
-
-                        <div class="campo-form">
-                            <label for="fotoUrl">Link da foto</label>
-                            <input type="text" id="fotoUrl" name="fotoUrl" placeholder="https://...">
-                        </div>
-
-                        <div class="campo-form">
-                            <label for="visibilidade">Visibilidade</label>
-                            <select id="visibilidade" name="visibilidade">
-                                <option value="publico">🌍 Pública</option>
-                                <option value="privado">🔒 Privada</option>
-                            </select>
-                        </div>
-
-                        <button type="submit" class="btn-editar-perfil">Adicionar à Coleção</button>
+                        <button type="submit" class="btn-editar-perfil">Adicionar à coleção</button>
                     </form>
                 </div>
             </div>
@@ -87,7 +62,7 @@
                 <div class="colecao-topo">
                     <div>
                         <h1 class="titulo-colecao">Minha Coleção</h1>
-                        <p class="subtitulo-colecao" th:text="${#lists.size(colecao)} + ' bonecas cadastradas'">0 bonecas cadastradas</p>
+                        <p class="subtitulo-colecao" th:text="${itens.size()} + ' bonecas'">0 bonecas cadastradas</p>
                     </div>
 
                     <form th:action="@{/user/colecao/visibilidade}" method="POST">
@@ -99,12 +74,12 @@
                 </div>
 
                 <div class="grid-colecao">
-                    <div class="card-colecao" th:each="boneca : ${colecao}">
+                    <div class="card-colecao" th:each="item : ${itens}">
                         <div class="card-colecao-img">
-                            <img th:src="${boneca.fotoUrl}" th:alt="${boneca.nome}">
+                            <img th:src="${item.boneca.linkFoto}" th:alt="${item.boneca.nome}">
                         </div>
-                        <h3 th:text="${boneca.nome}">Nome</h3>
-                        <span class="tag-categoria" th:text="${boneca.categoria}">Categoria</span>
+                        <h3 th:text="${item.boneca.nome}">Nome</h3>
+                        <span class="tag-categoria" th:text="${item.boneca.categoria?.nome}">Categoria</span>
                     </div>
                 </div>
             </div>
