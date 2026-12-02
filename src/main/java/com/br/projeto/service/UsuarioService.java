@@ -15,7 +15,14 @@ public class UsuarioService {
         this.usuarioRepository = usuarioRepository;
     }
 
+    public boolean emailJaCadastrado(String email) {
+        return email != null && usuarioRepository.existsByEmail(email.trim());
+    }
+
     public UsuarioModel salvarUsuario(UsuarioModel usuario) {
+        if (usuario.getBonecaFavorita() != null && usuario.getBonecaFavorita().getId() == null) {
+            usuario.setBonecaFavorita(null);
+        }
         return usuarioRepository.save(usuario);
     }
 

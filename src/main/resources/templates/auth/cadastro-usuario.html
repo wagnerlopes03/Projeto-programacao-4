@@ -41,15 +41,13 @@
             <input type="password" id="senha" th:field="*{senha}" placeholder="Crie uma senha">
             <small class="erro-campo" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></small>
 
-            <label for="boneca-input">Qual sua Barbie favorita?</label>
-            <input type="text" id="boneca-input" list="listaBonecas" placeholder="Digite para buscar (ex: Odette...)" autocomplete="off">
-            <input type="hidden" id="bonecaFavoritaId" name="bonecaFavorita.id">
-            <datalist id="listaBonecas">
-                <option th:each="b : ${bonecas}" 
-                        th:data-id="${b.id}" 
-                        th:value="${b.nome}">
-                </option>
-            </datalist>
+            <label for="bonecaFavorita">Qual sua Barbie favorita?</label>
+            <select id="bonecaFavorita" name="bonecaFavorita.id">
+                <option value="">Escolha sua boneca favorita</option>
+                <option th:each="b : ${bonecas}" th:value="${b.id}" th:text="${b.nome}"
+                        th:selected="${usuario.bonecaFavorita != null and usuario.bonecaFavorita.id == b.id}"></option>
+            </select>
+            <small class="erro-campo" th:if="${#fields.hasErrors('bonecaFavorita')}" th:errors="*{bonecaFavorita}"></small>
 
             <button type="submit" class="btn-auth">Cadastrar</button>
         </form>
@@ -61,21 +59,5 @@
 <footer>
     <p>&copy; 2026 Barbie News - Todos os direitos reservados.</p>
 </footer>
-<script>
-    document.getElementById('boneca-input').addEventListener('input', function() {
-        var valorDigitado = this.value;
-        var opcoes = document.getElementById('listaBonecas').children;
-        var hiddenInput = document.getElementById('bonecaFavoritaId');
-        
-        hiddenInput.value = "";
-        
-        for (var i = 0; i < opcoes.length; i++) {
-            if (opcoes[i].value === valorDigitado) {
-                hiddenInput.value = opcoes[i].getAttribute('data-id');
-                break;
-            }
-        }
-    });
-</script>
 </body>
 </html>

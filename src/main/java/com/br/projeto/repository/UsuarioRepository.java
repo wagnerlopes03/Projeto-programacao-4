@@ -10,4 +10,6 @@ import com.br.projeto.model.UsuarioModel;
 @Repository
 public interface UsuarioRepository extends JpaRepository<UsuarioModel, Integer> {
     Optional<UsuarioModel> findByEmailAndSenha(String email, String senha);
+
+    boolean existsByEmail(String email);
 }

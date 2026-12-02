@@ -28,13 +28,21 @@ public class AuthController {
     @GetMapping("/cadastro-usuario")
     public String paginaCadastro(Model model) {
         model.addAttribute("usuario", new UsuarioModel());
+        model.addAttribute("bonecas", bonecaService.listarTodas());
         return "auth/cadastro-usuario";
     }
 
     @PostMapping("/cadastro-usuario")
     public String cadastrar(@Valid @ModelAttribute("usuario") UsuarioModel usuario,
-                            BindingResult result) {
+                            BindingResult result, Model model) {
+        if (usuario.getBonecaFavorita() != null && usuario.getBonecaFavorita().getId() == null) {
+            usuario.setBonecaFavorita(null);
+        }
+        if (!result.hasFieldErrors("email") && usuarioService.emailJaCadastrado(usuario.getEmail())) {
+            result.rejectValue("email", "duplicado", "Este e-mail já está cadastrado");
+        }
         if (result.hasErrors()) {
+            model.addAttribute("bonecas", bonecaService.listarTodas());
             return "auth/cadastro-usuario";
         }
         usuarioService.salvarUsuario(usuario);
