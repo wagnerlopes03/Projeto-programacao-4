@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.groups.Default;
+import com.br.projeto.validation.PerfilValidation;
 
 @Entity
 @Table(name = "usuario")
@@ -18,12 +20,12 @@ public class UsuarioModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @NotBlank(message = "O nome é obrigatório")
-    @Size(min = 3, max = 255, message = "O nome deve ter entre 3 e 255 caracteres")
+    @NotBlank(groups = {Default.class, PerfilValidation.class}, message = "O nome é obrigatório")
+    @Size(groups = {Default.class, PerfilValidation.class}, min = 3, max = 255, message = "O nome deve ter entre 3 e 255 caracteres")
     private String nome;
 
-    @NotBlank(message = "O e-mail é obrigatório")
-    @Email(message = "Informe um e-mail válido")
+    @NotBlank(groups = {Default.class, PerfilValidation.class}, message = "O e-mail é obrigatório")
+    @Email(groups = {Default.class, PerfilValidation.class}, message = "Informe um e-mail válido")
     private String email;
 
     @NotBlank(message = "A senha é obrigatória")

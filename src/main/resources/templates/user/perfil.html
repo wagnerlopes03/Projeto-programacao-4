@@ -10,6 +10,40 @@
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
     <title>Hi Barbie - Meu Perfil</title>
+    <style>
+        .campo-form select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #f3c4dc;
+            border-radius: 10px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+        .erro-campo {
+            display: block;
+            color: #c0392b;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+        .form-excluir-conta {
+            margin-top: 24px;
+        }
+        .btn-excluir-conta {
+            background: transparent;
+            color: #c0392b;
+            border: 1px solid #c0392b;
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-excluir-conta:hover {
+            background: #c0392b;
+            color: #fff;
+        }
+    </style>
 </head>
 
 <body>
@@ -20,7 +54,10 @@
         <a th:href="@{/catalogo/listagem}">Barbies</a>
         <a th:href="@{/noticias}">Notícias</a>
         <a th:href="@{/forum}">Dreamhouse Chat</a>
-        <a th:href="@{/user/perfil}" class="nav-ativo">Meu Perfil</a>
+
+        <a th:if="${usuarioLogado == null}" th:href="@{/auth/login}">Login</a>
+        <a th:if="${usuarioLogado != null}" th:href="@{/user/perfil}" th:text="${usuarioLogado.nome}" class="nav-ativo">Perfil</a>
+        <a th:if="${usuarioLogado != null}" th:href="@{/auth/logout}" class="nav-logout">Sair</a>
     </nav>
 </header>
 
@@ -51,7 +88,7 @@
             </div>
 
             <div class="coluna-direita">
-                <form th:action="@{/user/perfil/atualizar}" method="POST">
+                <form th:action="@{/user/perfil/atualizar}" th:object="${usuario}" method="POST" novalidate>
                     <div class="secao-form">
                         <div class="secao-header">
                             <i class="fa-solid fa-id-card"></i>
@@ -59,21 +96,13 @@
                         </div>
                         <div class="campo-form">
                             <label for="nome">Nome completo</label>
-                            <input type="text" id="nome" name="nome" value="Ana Luiza">
-                        </div>
-                        <div class="linha-dupla">
-                            <div class="campo-form">
-                                <label for="email">E-mail</label>
-                                <input type="email" id="email" name="email" value="analu@email.com">
-                            </div>
-                            <div class="campo-form">
-                                <label for="nascimento">Data de nascimento</label>
-                                <input type="date" id="nascimento" name="nascimento" value="2007-03-15">
-                            </div>
+                            <input type="text" id="nome" th:field="*{nome}">
+                            <small class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></small>
                         </div>
                         <div class="campo-form">
-                            <label for="pais">País</label>
-                            <input type="text" id="pais" name="pais" value="Brasil">
+                            <label for="email">E-mail</label>
+                            <input type="email" id="email" th:field="*{email}">
+                            <small class="erro-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
                         </div>
                     </div>
 
@@ -83,23 +112,24 @@
                             <h2>Preferências Barbie</h2>
                         </div>
                         <div class="campo-form">
-                            <label for="boneca-favorita">Boneca favorita</label>
-                            <input type="text" id="boneca-favorita" name="bonecaFavorita" value="Barbie Sereia">
-                        </div>
-                    </div>
-
-                    <div class="secao-form">
-                        <div class="secao-header">
-                            <i class="fa-solid fa-shield-halved"></i>
-                            <h2>Responsável</h2>
-                        </div>
-                        <div class="campo-form">
-                            <label for="cpf-responsavel">CPF do responsável</label>
-                            <input type="text" id="cpf-responsavel" name="cpfResponsavel" value="•••.•••.•••-••">
+                            <label for="bonecaFavorita">Boneca favorita</label>
+                            <select id="bonecaFavorita" name="bonecaFavorita.id">
+                                <option value="">Escolha sua boneca favorita</option>
+                                <option th:each="b : ${bonecas}" th:value="${b.id}" th:text="${b.nome}"
+                                        th:selected="${usuario.bonecaFavorita != null and usuario.bonecaFavorita.id == b.id}"></option>
+                            </select>
+                            <small class="erro-campo" th:if="${#fields.hasErrors('bonecaFavorita')}" th:errors="*{bonecaFavorita}"></small>
                         </div>
                     </div>
 
                     <button type="submit" class="btn-editar-perfil">Salvar Alterações</button>
+                </form>
+
+                <form th:action="@{/user/perfil/excluir}" method="POST" class="form-excluir-conta"
+                      onsubmit="return confirm('Excluir sua conta e tudo o que você publicou?')">
+                    <button type="submit" class="btn-excluir-conta">
+                        <i class="fa-solid fa-trash"></i> Excluir minha conta
+                    </button>
                 </form>
             </div>
         </div>
